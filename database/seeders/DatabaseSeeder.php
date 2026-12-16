@@ -2,23 +2,102 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     *
-     * @return void
-     */
     public function run()
     {
-        // \App\Models\User::factory(10)->create();
+        // --- Admin account ---
+        User::firstOrCreate(
+            ['email' => 'admin@luxe.com'],
+            ['name' => 'Admin', 'password' => Hash::make('Admin@123'), 'role' => 'admin']
+        );
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        // --- Demo seller account ---
+        $seller = User::firstOrCreate(
+            ['email' => 'demoseller@luxe.com'],
+            ['name' => 'Demo Seller', 'password' => Hash::make('Seller@123'), 'role' => 'seller', 'shop_name' => 'Luxe Demo Store']
+        );
+
+        // --- Categories ---
+        $catalog = [
+            'Fashion' => ['Silk Scarf', 'Leather Handbag', 'Cashmere Sweater', 'Denim Jacket', 'Linen Shirt', 'Wool Coat', 'Suede Boots', 'Cotton Dress', 'Velvet Blazer', 'Pearl Necklace', 'Leather Belt', 'Sunglasses'],
+            'Electronics' => ['Wireless Headphones', 'Smart Watch', 'Bluetooth Speaker', 'Laptop Stand', 'Mechanical Keyboard', 'Wireless Mouse', 'Power Bank', 'Webcam', 'USB Hub', 'Tablet Stand', 'Earbuds', 'Phone Case'],
+            'Home & Living' => ['Ceramic Vase', 'Throw Pillow', 'Scented Candle', 'Wall Mirror', 'Area Rug', 'Table Lamp', 'Wooden Tray', 'Linen Curtains', 'Picture Frame', 'Storage Basket', 'Wall Clock', 'Planter Pot'],
+            'Beauty' => ['Face Serum', 'Lip Balm', 'Perfume', 'Hair Oil', 'Moisturizer', 'Makeup Brush Set', 'Nail Polish', 'Face Mask', 'Body Lotion', 'Eyeshadow Palette', 'Sunscreen', 'Hand Cream'],
+            'Sports' => ['Yoga Mat', 'Dumbbell Set', 'Running Shoes', 'Water Bottle', 'Resistance Bands', 'Gym Bag', 'Jump Rope', 'Foam Roller', 'Fitness Tracker', 'Tennis Racket', 'Cycling Gloves', 'Sports Cap'],
+            'Books' => ['Novel', 'Cookbook', 'Poetry Collection', 'Biography', 'Travel Guide', 'Art Book', 'History Book', 'Self Help Book', 'Children Book', 'Journal Notebook', 'Planner', 'Graphic Novel'],
+            'Toys & Kids' => ['Building Blocks', 'Plush Teddy Bear', 'Puzzle Set', 'Toy Car', 'Board Game', 'Kids Backpack', 'Art Supplies Kit', 'Doll House', 'Remote Control Car', 'Kids Puzzle Mat'],
+            'Groceries' => ['Organic Honey', 'Olive Oil', 'Green Tea', 'Coffee Beans', 'Dried Fruits', 'Spice Set', 'Pasta', 'Granola', 'Herbal Tea', 'Dark Chocolate'],
+            'Pet Supplies' => ['Dog Leash', 'Cat Bed', 'Pet Bowl', 'Dog Toy', 'Cat Scratching Post', 'Pet Carrier', 'Dog Collar', 'Pet Grooming Brush', 'Aquarium Decor', 'Bird Cage'],
+        ];
+        $adjectives = ['Premium', 'Elegant', 'Classic', 'Modern', 'Luxury', 'Handcrafted', 'Signature', 'Artisan'];
+
+        $categoryModels = [];
+        foreach (array_keys($catalog) as $name) {
+            $categoryModels[$name] = Category::firstOrCreate(
+                ['slug' => Str::slug($name)],
+                ['name' => $name]
+            );
+        }
+
+        // Skip product seeding if already populated
+        if (Product::count() > 0) {
+            return;
+        }
+
+        $imageCache = [];
+        $findImage = function (string $keyword) use (&$imageCache) {
+            if (isset($imageCache[$keyword])) {
+                return $imageCache[$keyword];
+            }
+            try {
+                $resp = Http::timeout(5)->get('https://api.openverse.org/v1/images/', [
+                    'q' => $keyword, 'page_size' => 1, 'mature' => false,
+                ]);
+                if ($resp->ok()) {
+                    $data = $resp->json();
+                    if (!empty($data['results'][0]['url'])) {
+                        return $imageCache[$keyword] = $data['results'][0]['url'];
+                    }
+                }
+            } catch (\Throwable $e) {
+                // fall through to placeholder
+            }
+            return $imageCache[$keyword] = null;
+        };
+
+        foreach ($catalog as $catName => $items) {
+            $category = $categoryModels[$catName];
+            foreach ($items as $item) {
+                $adj = $adjectives[array_rand($adjectives)];
+                $name = "{$adj} {$item}";
+                $slug = Str::slug($name) . '-' . Str::random(5);
+                $image = $findImage($item) ?: "https://picsum.photos/seed/{$slug}/500/400";
+
+                Product::create([
+                    'seller_id' => $seller->id,
+                    'category_id' => $category->id,
+                    'name' => $name,
+                    'slug' => $slug,
+                    'description' => "{$adj} {$item} — a carefully selected piece from our {$catName} collection, chosen for quality and everyday elegance.",
+                    'price' => rand(999, 14999) / 100,
+                    'stock' => rand(5, 60),
+                    'image' => $image,
+                    'is_active' => true,
+                ]);
+
+                if (Product::count() >= 100) {
+                    return;
+                }
+            }
+        }
     }
 }
