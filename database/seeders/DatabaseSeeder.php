@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -14,16 +15,33 @@ class DatabaseSeeder extends Seeder
 {
     public function run()
     {
-        // --- Admin account ---
+        // --- Super Admin account (full control, including managing other admins) ---
+        // email_verified_at is pre-filled so seeded accounts aren't blocked by the OTP gate.
+        User::firstOrCreate(
+            ['email' => 'superadmin@luxe.com'],
+            ['name' => 'Super Admin', 'password' => Hash::make('SuperAdmin@123'), 'role' => 'super_admin', 'email_verified_at' => now()]
+        );
+
+        // --- Admin account (standard admin rights) ---
         User::firstOrCreate(
             ['email' => 'admin@luxe.com'],
-            ['name' => 'Admin', 'password' => Hash::make('Admin@123'), 'role' => 'admin']
+            ['name' => 'Admin', 'password' => Hash::make('Admin@123'), 'role' => 'admin', 'email_verified_at' => now()]
         );
 
         // --- Demo seller account ---
         $seller = User::firstOrCreate(
             ['email' => 'demoseller@luxe.com'],
-            ['name' => 'Demo Seller', 'password' => Hash::make('Seller@123'), 'role' => 'seller', 'shop_name' => 'Luxe Demo Store']
+            ['name' => 'Demo Seller', 'password' => Hash::make('Seller@123'), 'role' => 'seller', 'shop_name' => 'Luxe Demo Store', 'email_verified_at' => now()]
+        );
+
+        // --- Demo coupons ---
+        Coupon::firstOrCreate(
+            ['code' => 'WELCOME10'],
+            ['type' => 'percent', 'value' => 10, 'min_order_total' => 0, 'is_active' => true]
+        );
+        Coupon::firstOrCreate(
+            ['code' => 'SAVE20'],
+            ['type' => 'fixed', 'value' => 20, 'min_order_total' => 100, 'is_active' => true]
         );
 
         // --- Categories ---

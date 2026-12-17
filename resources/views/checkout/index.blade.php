@@ -85,9 +85,38 @@
                     <span>${{ number_format($row['subtotal'], 2) }}</span>
                 </div>
             @endforeach
-            <div class="border-t border-neutral-300 dark:border-neutral-700 mt-4 pt-4 flex justify-between font-serif text-lg">
-                <span>Total</span>
-                <span>${{ number_format($total, 2) }}</span>
+
+            <div class="border-t border-neutral-300 dark:border-neutral-700 mt-4 pt-4">
+                @if ($coupon)
+                    <div class="flex items-center justify-between text-sm mb-2">
+                        <span class="text-emerald-700 dark:text-emerald-400">Coupon "{{ $coupon->code }}"</span>
+                        <form action="{{ route('coupon.remove') }}" method="POST">
+                            @csrf
+                            <button class="text-red-500 text-[11px] tracking-widest uppercase">Remove</button>
+                        </form>
+                    </div>
+                @else
+                    <form action="{{ route('coupon.apply') }}" method="POST" class="flex gap-2 mb-4">
+                        @csrf
+                        <input type="text" name="code" placeholder="Coupon code" class="flex-1 border-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 text-sm uppercase">
+                        <button class="border border-neutral-900 dark:border-neutral-200 px-3 text-[11px] tracking-widest uppercase hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 transition-colors">Apply</button>
+                    </form>
+                @endif
+
+                <div class="flex justify-between text-sm mb-1">
+                    <span>Subtotal</span>
+                    <span>${{ number_format($total, 2) }}</span>
+                </div>
+                @if ($discount > 0)
+                    <div class="flex justify-between text-sm mb-1 text-emerald-700 dark:text-emerald-400">
+                        <span>Discount</span>
+                        <span>-${{ number_format($discount, 2) }}</span>
+                    </div>
+                @endif
+                <div class="flex justify-between font-serif text-lg mt-2">
+                    <span>Total</span>
+                    <span>${{ number_format($grandTotal, 2) }}</span>
+                </div>
             </div>
         </div>
     </div>

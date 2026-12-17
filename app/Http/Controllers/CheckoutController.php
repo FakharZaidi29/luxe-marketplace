@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use App\Mail\OrderPlaced;
 
 class CheckoutController extends Controller
 {
@@ -30,7 +33,23 @@ class CheckoutController extends Controller
             $items[] = ['product' => $product, 'qty' => $qty, 'subtotal' => $subtotal];
         }
 
-        return view('checkout.index', compact('items', 'total'));
+        $coupon = null;
+        $discount = 0;
+        $couponCode = Session::get('coupon_code');
+
+        if ($couponCode) {
+            $coupon = Coupon::whereRaw('UPPER(code) = ?', [strtoupper($couponCode)])->first();
+            if ($coupon && $coupon->isValidFor($total)) {
+                $discount = $coupon->discountFor($total);
+            } else {
+                Session::forget('coupon_code');
+                $coupon = null;
+            }
+        }
+
+        $grandTotal = max(0, $total - $discount);
+
+        return view('checkout.index', compact('items', 'total', 'coupon', 'discount', 'grandTotal'));
     }
 
     public function placeOrder(Request $request)
@@ -52,7 +71,9 @@ class CheckoutController extends Controller
             return redirect()->route('shop.index')->with('error', 'Your cart is empty.');
         }
 
-        $order = DB::transaction(function () use ($request, $cart) {
+        $couponCode = Session::get('coupon_code');
+
+        $order = DB::transaction(function () use ($request, $cart, $couponCode) {
             $total = 0;
             $lineItems = [];
 
@@ -70,6 +91,20 @@ class CheckoutController extends Controller
                 ];
             }
 
+            $discount = 0;
+            $coupon = null;
+
+            if ($couponCode) {
+                $coupon = Coupon::whereRaw('UPPER(code) = ?', [strtoupper($couponCode)])->lockForUpdate()->first();
+                if ($coupon && $coupon->isValidFor($total)) {
+                    $discount = $coupon->discountFor($total);
+                } else {
+                    $coupon = null;
+                }
+            }
+
+            $grandTotal = max(0, $total - $discount);
+
             $order = Order::create([
                 'user_id' => Auth::id(),
                 'order_number' => 'LX'.strtoupper(Str::random(8)),
@@ -80,17 +115,30 @@ class CheckoutController extends Controller
                 'city' => $request->city,
                 'payment_method' => $request->payment_method,
                 'status' => 'pending',
-                'total' => $total,
+                'subtotal' => $total,
+                'discount_amount' => $discount,
+                'coupon_code' => $coupon->code ?? null,
+                'total' => $grandTotal,
             ]);
 
             foreach ($lineItems as $item) {
                 $order->items()->create($item);
             }
 
+            if ($coupon) {
+                $coupon->increment('used_count');
+            }
+
             return $order;
         });
 
-        Session::forget('cart');
+        Session::forget(['cart', 'coupon_code']);
+
+        try {
+            Mail::to($order->email)->send(new OrderPlaced($order));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()->route('checkout.success', $order->id);
     }
@@ -105,5 +153,13 @@ class CheckoutController extends Controller
     {
         $orders = Auth::user()->orders()->with('items')->latest()->get();
         return view('orders.history', compact('orders'));
+    }
+
+    public function invoice(Order $order)
+    {
+        abort_if($order->user_id !== Auth::id(), 403);
+        $order->load('items');
+
+        return view('orders.invoice', compact('order'));
     }
 }

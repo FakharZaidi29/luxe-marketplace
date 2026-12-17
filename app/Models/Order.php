@@ -12,6 +12,7 @@ class Order extends Model
     protected $fillable = [
         'user_id', 'order_number', 'name', 'email', 'phone',
         'address', 'city', 'payment_method', 'status', 'total',
+        'coupon_code', 'discount_amount', 'subtotal',
     ];
 
     public function user()

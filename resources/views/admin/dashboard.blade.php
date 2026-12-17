@@ -5,6 +5,8 @@
 @endsection
 
 @section('content')
+    @include('admin.partials.nav')
+
     <h1 class="text-2xl font-bold mb-6">Admin Dashboard</h1>
 
     <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">
@@ -39,7 +41,31 @@
         <a href="{{ route('admin.products.index') }}" class="bg-gray-800 text-white px-4 py-2 rounded-md text-sm">Manage Products</a>
         <a href="{{ route('admin.orders.index') }}" class="bg-gray-800 text-white px-4 py-2 rounded-md text-sm">Manage Orders</a>
         <a href="{{ route('admin.users.index') }}" class="bg-gray-800 text-white px-4 py-2 rounded-md text-sm">Manage Users</a>
+        <a href="{{ route('admin.messages.index') }}" class="bg-gray-800 text-white px-4 py-2 rounded-md text-sm">
+            Messages
+            @php $unread = \App\Models\ContactMessage::where('is_read', false)->count(); @endphp
+            @if ($unread)
+                <span class="bg-gold-500 text-neutral-900 text-xs px-1.5 py-0.5 rounded-full ml-1">{{ $unread }}</span>
+            @endif
+        </a>
     </div>
+
+    @if ($lowStockProducts->count())
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+            Low Stock Alert
+            <span class="bg-red-600 text-white text-xs px-2 py-0.5 rounded-full">{{ $lowStockProducts->count() }}</span>
+        </h2>
+        <div class="bg-white rounded-2xl shadow-md divide-y dark:bg-gray-800 mb-10">
+            @foreach ($lowStockProducts as $p)
+                <a href="{{ route('admin.products.index') }}" class="flex justify-between p-4 text-sm hover:bg-gray-50 dark:hover:bg-gray-700">
+                    <span>{{ $p->name }} <span class="text-gray-400 dark:text-gray-500">— {{ $p->seller->shop_name ?? $p->seller->name }}</span></span>
+                    <span class="{{ $p->stock == 0 ? 'text-red-600' : 'text-gold-600 dark:text-gold-400' }} font-medium">
+                        {{ $p->stock == 0 ? 'Out of stock' : $p->stock.' left' }}
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    @endif
 
     <h2 class="text-xl font-bold mb-4">Recent Orders</h2>
     <div class="bg-white rounded-2xl shadow-md divide-y dark:bg-gray-800">

@@ -1,30 +1,46 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-300">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+    <div class="text-center mb-6">
+        <div class="font-serif text-2xl text-neutral-900 dark:text-white mb-2">Verify Your Email</div>
+        <p class="text-sm text-neutral-500 dark:text-neutral-400">
+            We've sent a 6-digit code to <strong>{{ auth()->user()->email }}</strong>. Enter it below to activate your account.
+        </p>
     </div>
 
-    @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+    @if (session('success'))
+        <div class="mb-4 font-medium text-sm text-emerald-700 dark:text-emerald-400 text-center">
+            {{ session('success') }}
         </div>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
+    <form method="POST" action="{{ route('verification.verify') }}" class="space-y-5">
+        @csrf
+        <div>
+            <label class="block text-xs tracking-widest uppercase text-neutral-400 dark:text-neutral-500 mb-2 text-center">Verification Code</label>
+            <input type="text" name="code" inputmode="numeric" maxlength="6" autofocus required
+                   class="w-full text-center text-2xl tracking-[0.5em] border-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 font-mono"
+                   placeholder="------">
+            @error('code')
+                <p class="text-red-500 text-xs mt-2 text-center">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <button type="submit" class="w-full bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 py-3 text-xs tracking-widest uppercase hover:bg-gold-700 dark:hover:bg-gold-300 transition-colors">
+            Verify Email
+        </button>
+    </form>
+
+    <div class="flex items-center justify-between mt-6">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
+            <button type="submit" class="text-xs tracking-widest uppercase text-gold-600 dark:text-gold-400 border-b border-gold-500">
+                Resend Code
+            </button>
         </form>
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-
-            <button type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gold-500 dark:text-gray-300">
-                {{ __('Log Out') }}
+            <button type="submit" class="text-xs tracking-widest uppercase text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-200">
+                Log Out
             </button>
         </form>
     </div>

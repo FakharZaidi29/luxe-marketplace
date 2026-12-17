@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\OrderStatusUpdated;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class OrderController extends Controller
 {
@@ -24,6 +26,13 @@ class OrderController extends Controller
     {
         $request->validate(['status' => 'required|in:pending,processing,shipped,delivered,cancelled']);
         $order->update(['status' => $request->status]);
+
+        try {
+            Mail::to($order->email)->send(new OrderStatusUpdated($order));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         return back()->with('success', 'Order status updated.');
     }
 }

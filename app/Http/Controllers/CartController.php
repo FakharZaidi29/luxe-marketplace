@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Coupon;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
@@ -22,7 +23,23 @@ class CartController extends Controller
             $items[] = ['product' => $product, 'qty' => $qty, 'subtotal' => $subtotal];
         }
 
-        return view('cart.index', compact('items', 'total'));
+        $coupon = null;
+        $discount = 0;
+        $couponCode = Session::get('coupon_code');
+
+        if ($couponCode) {
+            $coupon = Coupon::whereRaw('UPPER(code) = ?', [strtoupper($couponCode)])->first();
+            if ($coupon && $coupon->isValidFor($total)) {
+                $discount = $coupon->discountFor($total);
+            } else {
+                Session::forget('coupon_code');
+                $coupon = null;
+            }
+        }
+
+        $grandTotal = max(0, $total - $discount);
+
+        return view('cart.index', compact('items', 'total', 'coupon', 'discount', 'grandTotal'));
     }
 
     public function add(Request $request)
@@ -35,6 +52,10 @@ class CartController extends Controller
 
         if ($request->wantsJson()) {
             return response()->json(['ok' => true, 'count' => array_sum($cart)]);
+        }
+
+        if ($request->boolean('buy_now')) {
+            return redirect()->route('checkout.index');
         }
 
         return back()->with('success', 'Added to cart.');

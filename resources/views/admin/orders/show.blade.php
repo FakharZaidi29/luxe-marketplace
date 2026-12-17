@@ -6,6 +6,8 @@
 @endsection
 
 @section('content')
+    @include('admin.partials.nav')
+
     <h1 class="text-2xl font-bold mb-6">Order {{ $order->order_number }}</h1>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">

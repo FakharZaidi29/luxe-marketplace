@@ -6,6 +6,8 @@
 @endsection
 
 @section('content')
+    @include('admin.partials.nav')
+
     <h1 class="text-2xl font-bold mb-6">{{ $product->name }}</h1>
     <div class="bg-white rounded-2xl shadow-md p-6 max-w-xl space-y-2 text-sm dark:bg-gray-800">
         <p><span class="text-gray-400 dark:text-gray-500">Seller:</span> {{ $product->seller->shop_name ?? $product->seller->name }}</p>

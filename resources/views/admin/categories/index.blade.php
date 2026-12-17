@@ -5,6 +5,8 @@
 @endsection
 
 @section('content')
+    @include('admin.partials.nav')
+
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-2xl font-bold">Categories</h1>
         <a href="{{ route('admin.categories.create') }}" class="text-white px-4 py-2 rounded-none bg-neutral-900 dark:bg-white dark:text-neutral-900 hover:bg-gold-700 dark:hover:bg-gold-300 transition-colors tracking-widest uppercase">+ Add Category</a>

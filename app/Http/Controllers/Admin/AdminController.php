@@ -22,6 +22,13 @@ class AdminController extends Controller
 
         $recentOrders = Order::with('user')->latest()->take(5)->get();
 
-        return view('admin.dashboard', compact('stats', 'recentOrders'));
+        $lowStockProducts = Product::where('is_active', true)
+            ->where('stock', '<=', 5)
+            ->orderBy('stock')
+            ->with('seller')
+            ->take(10)
+            ->get();
+
+        return view('admin.dashboard', compact('stats', 'recentOrders', 'lowStockProducts'));
     }
 }

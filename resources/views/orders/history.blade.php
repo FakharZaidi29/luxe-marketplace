@@ -39,6 +39,13 @@
                             </div>
                         @endforeach
                     </div>
+
+                    <div class="mt-4 text-right">
+                        <a href="{{ route('orders.invoice', $order) }}" target="_blank"
+                           class="text-xs tracking-widest uppercase text-gold-600 dark:text-gold-400 border-b border-gold-500">
+                            View / Download Invoice
+                        </a>
+                    </div>
                 </div>
             @endforeach
         </div>

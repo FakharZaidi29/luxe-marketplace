@@ -30,10 +30,28 @@
 </div>
 
 <div>
-    <label class="block text-sm font-medium mb-1">Product Image</label>
+    <label class="block text-sm font-medium mb-1">Main Product Image</label>
     <input type="file" name="image" accept="image/*" class="w-full">
     @if (!empty($product) && $product->image)
         <img src="{{ asset($product->image) }}" class="w-20 h-20 object-cover rounded mt-2">
+    @endif
+</div>
+
+<div>
+    <label class="block text-sm font-medium mb-1">Additional Images (up to 4, optional)</label>
+    <input type="file" name="gallery_images[]" accept="image/*" multiple class="w-full">
+    @if (!empty($product) && $product->images->count())
+        <div class="flex flex-wrap gap-3 mt-3">
+            @foreach ($product->images as $img)
+                <div class="relative">
+                    <img src="{{ asset($img->path) }}" class="w-16 h-16 object-cover rounded border dark:border-gray-600">
+                    <form action="{{ route('seller.products.images.destroy', $img) }}" method="POST" class="absolute -top-2 -right-2" onsubmit="return confirm('Remove this image?')">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="bg-red-600 text-white rounded-full w-5 h-5 text-xs leading-none">&times;</button>
+                    </form>
+                </div>
+            @endforeach
+        </div>
     @endif
 </div>
 

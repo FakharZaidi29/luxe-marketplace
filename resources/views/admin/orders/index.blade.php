@@ -5,6 +5,8 @@
 @endsection
 
 @section('content')
+    @include('admin.partials.nav')
+
     <h1 class="text-2xl font-bold mb-6">All Orders</h1>
 
     <div class="bg-white rounded-2xl shadow-md overflow-x-auto dark:bg-gray-800">

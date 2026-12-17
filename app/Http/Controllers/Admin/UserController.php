@@ -16,7 +16,20 @@ class UserController extends Controller
 
     public function updateRole(Request $request, User $user)
     {
-        $request->validate(['role' => 'required|in:admin,seller,buyer']);
+        $actor = $request->user();
+
+        // Only a super_admin can promote someone to admin/super_admin,
+        // demote an existing admin/super_admin, or edit another admin's role.
+        $allowedRoles = $actor->isSuperAdmin()
+            ? ['super_admin', 'admin', 'seller', 'buyer']
+            : ['seller', 'buyer'];
+
+        if (!$actor->isSuperAdmin() && $user->isAdmin()) {
+            abort(403, 'Only a super admin can change an admin\'s role.');
+        }
+
+        $request->validate(['role' => 'required|in:' . implode(',', $allowedRoles)]);
+
         $user->update(['role' => $request->role]);
         return back()->with('success', 'Role updated for '.$user->name);
     }

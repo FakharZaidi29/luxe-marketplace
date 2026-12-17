@@ -46,8 +46,30 @@
             @endforeach
         </div>
 
-        <div class="flex justify-between items-center mt-8">
-            <div class="font-serif text-2xl text-neutral-900 dark:text-white">Total: ${{ number_format($total, 2) }}</div>
+        <div class="flex flex-col items-end gap-4 mt-8 max-w-sm ml-auto">
+            @if ($coupon)
+                <div class="w-full flex items-center justify-between text-sm">
+                    <span class="text-emerald-700 dark:text-emerald-400">Coupon "{{ $coupon->code }}" applied</span>
+                    <form action="{{ route('coupon.remove') }}" method="POST">
+                        @csrf
+                        <button class="text-red-500 text-[11px] tracking-widest uppercase">Remove</button>
+                    </form>
+                </div>
+            @else
+                <form action="{{ route('coupon.apply') }}" method="POST" class="w-full flex gap-2">
+                    @csrf
+                    <input type="text" name="code" placeholder="Coupon code" class="flex-1 border-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 text-sm uppercase">
+                    <button class="border border-neutral-900 dark:border-neutral-200 px-4 text-[11px] tracking-widest uppercase text-neutral-900 dark:text-neutral-100 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 transition-colors">Apply</button>
+                </form>
+            @endif
+
+            <div class="w-full text-sm text-neutral-500 dark:text-neutral-400 space-y-1">
+                <div class="flex justify-between"><span>Subtotal</span><span>${{ number_format($total, 2) }}</span></div>
+                @if ($discount > 0)
+                    <div class="flex justify-between text-emerald-700 dark:text-emerald-400"><span>Discount</span><span>-${{ number_format($discount, 2) }}</span></div>
+                @endif
+            </div>
+            <div class="font-serif text-2xl text-neutral-900 dark:text-white">Total: ${{ number_format($grandTotal, 2) }}</div>
 
             @auth
                 <a href="{{ route('checkout.index') }}" class="text-white px-8 py-3 bg-neutral-900 dark:bg-white dark:text-neutral-900 hover:bg-gold-700 dark:hover:bg-gold-300 transition-colors text-xs tracking-widest uppercase">

@@ -11,6 +11,8 @@
                 <div class="hidden space-x-8 sm:ml-12 sm:flex items-center text-sm tracking-wide uppercase">
                     <a href="{{ route('home') }}" class="text-neutral-600 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors">Home</a>
                     <a href="{{ route('shop.index') }}" class="text-neutral-600 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors">Shop</a>
+                    <a href="{{ route('about') }}" class="text-neutral-600 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors">About</a>
+                    <a href="{{ route('contact') }}" class="text-neutral-600 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors">Contact</a>
 
                     @auth
                         @if(auth()->user()->isBuyer())
@@ -40,6 +42,12 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 1020.354 15.354z" />
                     </svg>
                 </button>
+
+                @auth
+                    <a href="{{ route('wishlist.index') }}" class="text-sm tracking-wide uppercase text-neutral-700 dark:text-neutral-200 hover:text-gold-600 dark:hover:text-gold-400 transition-colors border-b border-transparent hover:border-gold-500 pb-0.5">
+                        Wishlist
+                    </a>
+                @endauth
 
                 <a href="{{ route('cart.index') }}" class="text-sm tracking-wide uppercase text-neutral-700 dark:text-neutral-200 hover:text-gold-600 dark:hover:text-gold-400 transition-colors border-b border-transparent hover:border-gold-500 pb-0.5">
                     Bag
@@ -124,6 +132,11 @@
             <x-responsive-nav-link :href="route('home')">Home</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('shop.index')">Shop</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('cart.index')">Bag</x-responsive-nav-link>
+            @auth
+                <x-responsive-nav-link :href="route('wishlist.index')">Wishlist</x-responsive-nav-link>
+            @endauth
+            <x-responsive-nav-link :href="route('about')">About</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('contact')">Contact</x-responsive-nav-link>
         </div>
 
         <div class="pt-4 pb-1 border-t border-neutral-200 dark:border-neutral-800">

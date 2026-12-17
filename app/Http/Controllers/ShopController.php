@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
 
 class ShopController extends Controller
 {
+    const RECENTLY_VIEWED_KEY = 'recently_viewed';
+    const RECENTLY_VIEWED_MAX = 8;
     public function home()
     {
         $featured = Product::where('is_active', true)->latest()->take(8)->get();
@@ -27,7 +30,26 @@ class ShopController extends Controller
             $query->where('name', 'like', '%'.$request->search.'%');
         }
 
-        $products = $query->latest()->paginate(9)->withQueryString();
+        $query->withCount('reviews')->withAvg('reviews', 'rating');
+
+        switch ($request->get('sort')) {
+            case 'price_asc':
+                $query->orderBy('price', 'asc');
+                break;
+            case 'price_desc':
+                $query->orderBy('price', 'desc');
+                break;
+            case 'rating':
+                $query->orderByDesc('reviews_avg_rating');
+                break;
+            case 'popular':
+                $query->orderByDesc('reviews_count');
+                break;
+            default:
+                $query->latest();
+        }
+
+        $products = $query->paginate(9)->withQueryString();
         $categories = Category::withCount('products')->get();
 
         return view('shop.index', compact('products', 'categories'));
@@ -35,11 +57,39 @@ class ShopController extends Controller
 
     public function show(Product $product)
     {
+        $product->load(['reviews.user', 'wishlists', 'images']);
+
         $related = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->where('is_active', true)
             ->take(4)->get();
 
-        return view('shop.show', compact('product', 'related'));
+        $recentlyViewed = $this->recentlyViewedProducts($product->id);
+        $this->trackRecentlyViewed($product->id);
+
+        return view('shop.show', compact('product', 'related', 'recentlyViewed'));
+    }
+
+    private function recentlyViewedProducts(?int $excludeId = null)
+    {
+        $ids = array_filter(Session::get(self::RECENTLY_VIEWED_KEY, []), fn ($id) => $id !== $excludeId);
+
+        if (empty($ids)) {
+            return collect();
+        }
+
+        $products = Product::whereIn('id', $ids)->where('is_active', true)->get()->keyBy('id');
+
+        // preserve most-recent-first order from the session list
+        return collect($ids)->map(fn ($id) => $products->get($id))->filter()->values();
+    }
+
+    private function trackRecentlyViewed(int $productId): void
+    {
+        $ids = Session::get(self::RECENTLY_VIEWED_KEY, []);
+        $ids = array_values(array_filter($ids, fn ($id) => $id !== $productId));
+        array_unshift($ids, $productId);
+        $ids = array_slice($ids, 0, self::RECENTLY_VIEWED_MAX);
+        Session::put(self::RECENTLY_VIEWED_KEY, $ids);
     }
 }

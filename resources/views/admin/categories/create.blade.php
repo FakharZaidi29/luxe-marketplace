@@ -6,6 +6,8 @@
 @endsection
 
 @section('content')
+    @include('admin.partials.nav')
+
     <h1 class="text-2xl font-bold mb-6">Add Category</h1>
     <form action="{{ route('admin.categories.store') }}" method="POST" class="bg-white rounded-2xl shadow-md p-6 space-y-4 max-w-md dark:bg-gray-800">
         @csrf
