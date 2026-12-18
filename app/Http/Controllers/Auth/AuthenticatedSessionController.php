@@ -27,6 +27,23 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        $user = Auth::user();
+
+        // Admins and super admins need a second email-OTP factor before their
+        // session is actually established. Password check already passed
+        // above, but we log them back out immediately and hold the login in
+        // a "pending" session flag until the code is verified.
+        if ($user->isAdmin()) {
+            Auth::logout();
+
+            $user->sendAdminLoginOtp();
+
+            $request->session()->put('pending_admin_otp_user_id', $user->id);
+            $request->session()->regenerate();
+
+            return redirect()->route('admin.otp.notice');
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(RouteServiceProvider::HOME);

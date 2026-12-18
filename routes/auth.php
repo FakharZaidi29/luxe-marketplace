@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AdminLoginOtpController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -31,6 +32,20 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
                 ->name('password.store');
+
+    Route::get('admin/verify-otp', [AdminLoginOtpController::class, 'notice'])
+                ->name('admin.otp.notice');
+
+    Route::post('admin/verify-otp', [AdminLoginOtpController::class, 'verify'])
+                ->middleware('throttle:10,1')
+                ->name('admin.otp.verify');
+
+    Route::post('admin/verify-otp/resend', [AdminLoginOtpController::class, 'resend'])
+                ->middleware('throttle:6,1')
+                ->name('admin.otp.resend');
+
+    Route::post('admin/verify-otp/cancel', [AdminLoginOtpController::class, 'cancel'])
+                ->name('admin.otp.cancel');
 });
 
 Route::middleware('auth')->group(function () {

@@ -16,6 +16,7 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Admin\MessageController as AdminMessageController;
 use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\CouponController;
 use Illuminate\Support\Facades\Route;
 
@@ -78,22 +79,36 @@ Route::middleware(['auth', 'verified', 'role:seller'])->prefix('seller')->name('
 // ---------- Admin area ----------
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::resource('categories', AdminCategoryController::class)->except(['show']);
-    Route::resource('products', AdminProductController::class)->except(['show']);
-    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
-    Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
-    Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+    Route::resource('categories', AdminCategoryController::class)->except(['show'])
+        ->middleware('permission:manage_categories');
+    Route::resource('products', AdminProductController::class)->except(['show'])
+        ->middleware('permission:manage_products');
+
+    Route::middleware('permission:manage_orders')->group(function () {
+        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+    });
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
     Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.role');
 
-    Route::get('/messages', [AdminMessageController::class, 'index'])->name('messages.index');
-    Route::get('/messages/{message}', [AdminMessageController::class, 'show'])->name('messages.show');
-    Route::delete('/messages/{message}', [AdminMessageController::class, 'destroy'])->name('messages.destroy');
+    Route::middleware('permission:manage_messages')->group(function () {
+        Route::get('/messages', [AdminMessageController::class, 'index'])->name('messages.index');
+        Route::get('/messages/{message}', [AdminMessageController::class, 'show'])->name('messages.show');
+        Route::delete('/messages/{message}', [AdminMessageController::class, 'destroy'])->name('messages.destroy');
+    });
 
-    Route::resource('coupons', AdminCouponController::class)->except(['show']);
+    Route::resource('coupons', AdminCouponController::class)->except(['show'])
+        ->middleware('permission:manage_coupons');
 
-    Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
-    Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+    Route::middleware('permission:manage_reviews')->group(function () {
+        Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+        Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+    });
+
+    // Staff & permissions — super_admin only (also enforced in the controller).
+    Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+    Route::put('/staff/{user}', [StaffController::class, 'update'])->name('staff.update');
 });
 
 require __DIR__.'/auth.php';
