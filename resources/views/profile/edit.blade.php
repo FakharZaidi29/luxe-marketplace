@@ -1,29 +1,23 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight dark:text-gray-100">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+@extends('layouts.shop')
+@section('title', 'Profile')
+@section('breadcrumbs')
+    <a href="{{ route('home') }}" class="hover:text-gold-600 dark:hover:text-gold-400">Home</a> / Profile
+@endsection
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg dark:bg-gray-800">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
+@section('content')
+    <h1 class="font-serif text-3xl font-semibold text-neutral-900 dark:text-white mb-10">Profile</h1>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg dark:bg-gray-800">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
+    <div class="max-w-xl space-y-10">
+        <div class="border border-neutral-200 dark:border-neutral-800 p-8">
+            @include('profile.partials.update-profile-information-form')
+        </div>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg dark:bg-gray-800">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
+        <div class="border border-neutral-200 dark:border-neutral-800 p-8">
+            @include('profile.partials.update-password-form')
+        </div>
+
+        <div class="border border-neutral-200 dark:border-neutral-800 p-8">
+            @include('profile.partials.delete-user-form')
         </div>
     </div>
-</x-app-layout>
+@endsection

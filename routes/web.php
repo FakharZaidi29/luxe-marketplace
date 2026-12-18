@@ -49,6 +49,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/order/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
     Route::get('/my-orders', [CheckoutController::class, 'history'])->name('orders.history');
     Route::get('/my-orders/{order}/invoice', [CheckoutController::class, 'invoice'])->name('orders.invoice');
+    Route::patch('/my-orders/{order}/cancel', [CheckoutController::class, 'cancel'])->name('orders.cancel');
 
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
     Route::post('/wishlist/{product}/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
@@ -84,6 +85,9 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::resource('categories', AdminCategoryController::class)->except(['show'])
         ->middleware('permission:manage_categories');
     Route::resource('products', AdminProductController::class)->except(['show'])
+        ->middleware('permission:manage_products');
+    Route::delete('/products/images/{image}', [AdminProductController::class, 'destroyImage'])
+        ->name('products.images.destroy')
         ->middleware('permission:manage_products');
 
     Route::middleware('permission:manage_orders')->group(function () {

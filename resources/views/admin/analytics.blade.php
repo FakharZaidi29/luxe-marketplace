@@ -44,7 +44,7 @@
                     <tr>
                         <td class="p-2">{{ $seller->seller_name }}</td>
                         <td class="p-2">{{ $seller->items_sold }}</td>
-                        <td class="p-2 font-medium">Rs. {{ number_format($seller->revenue, 2) }}</td>
+                        <td class="p-2 font-medium">${{ number_format($seller->revenue, 2) }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="3" class="p-2 text-neutral-400">No sales yet.</td></tr>
@@ -65,7 +65,7 @@
             data: {
                 labels: @json($revenueLabels),
                 datasets: [{
-                    label: 'Revenue (Rs.)',
+                    label: 'Revenue ($)',
                     data: @json($revenueData),
                     borderColor: goldAccent,
                     backgroundColor: 'rgba(184,134,11,0.1)',

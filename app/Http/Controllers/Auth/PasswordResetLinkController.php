@@ -32,13 +32,23 @@ class PasswordResetLinkController extends Controller
         // We will send the password reset link to this user. Once we have attempted
         // to send the link, we will examine the response then see the message we
         // need to show to the user. Finally, we'll send out a proper response.
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        //
+        // Wrapped in try/catch: Password::sendResetLink() emails the link via
+        // Laravel's core notification system, which is not caught anywhere by
+        // default — if mail is slow/unreachable this would otherwise hang the
+        // request for a long time and then surface as a 500 error.
+        try {
+            $status = Password::sendResetLink(
+                $request->only('email')
+            );
+        } catch (\Throwable $e) {
+            report($e);
+            $status = null;
+        }
 
         return $status == Password::RESET_LINK_SENT
                     ? back()->with('status', __($status))
                     : back()->withInput($request->only('email'))
-                            ->withErrors(['email' => __($status)]);
+                            ->withErrors(['email' => 'We could not send a reset link right now. Please contact support.']);
     }
 }

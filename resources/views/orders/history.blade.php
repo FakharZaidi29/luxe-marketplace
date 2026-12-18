@@ -7,6 +7,12 @@
 @section('content')
     <h1 class="font-serif text-3xl font-semibold text-neutral-900 dark:text-white mb-10">My Orders</h1>
 
+    @if (session('success'))
+        <div class="mb-6 border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-400 px-4 py-3 text-sm">
+            {{ session('success') }}
+        </div>
+    @endif
+
     @if ($orders->isEmpty())
         <p class="text-neutral-500 dark:text-neutral-400">You haven't placed any orders yet. <a href="{{ route('shop.index') }}" class="text-gold-600 dark:text-gold-400 border-b border-gold-500">Start shopping</a>.</p>
     @else
@@ -40,7 +46,18 @@
                         @endforeach
                     </div>
 
-                    <div class="mt-4 text-right">
+                    <div class="mt-4 flex justify-end items-center gap-6">
+                        @if ($order->status === 'pending')
+                            <form method="POST" action="{{ route('orders.cancel', $order) }}"
+                                  onsubmit="return confirm('Cancel this order?');">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                        class="text-xs tracking-widest uppercase text-red-600 dark:text-red-400 border-b border-red-500">
+                                    Cancel Order
+                                </button>
+                            </form>
+                        @endif
                         <a href="{{ route('orders.invoice', $order) }}" target="_blank"
                            class="text-xs tracking-widest uppercase text-gold-600 dark:text-gold-400 border-b border-gold-500">
                             View / Download Invoice

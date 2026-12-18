@@ -160,4 +160,18 @@ class CheckoutController extends Controller
 
         return view('orders.invoice', compact('order'));
     }
+
+    public function cancel(Order $order)
+    {
+        abort_if($order->user_id !== Auth::id(), 403);
+
+        // Buyers can only cancel while the order is still pending — once a
+        // seller/admin has moved it past that (processing/shipped/etc.) it's
+        // too late to cancel from here.
+        abort_if($order->status !== 'pending', 422, 'This order can no longer be cancelled.');
+
+        $order->update(['status' => 'cancelled']);
+
+        return back()->with('success', 'Your order has been cancelled.');
+    }
 }
