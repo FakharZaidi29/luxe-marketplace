@@ -18,14 +18,17 @@ class DatabaseSeeder extends Seeder
     {
         // --- Super Admin account (full control, including managing other admins) ---
         // email_verified_at is pre-filled so seeded accounts aren't blocked by the OTP gate.
+        // NOTE: these use a real inbox (via Gmail "+" aliasing) rather than a fake
+        // @luxe.com address — admin logins require an email OTP, so the address
+        // must actually be deliverable or the admin can never complete 2FA.
         User::firstOrCreate(
-            ['email' => 'superadmin@luxe.com'],
+            ['email' => 'fakharzaidi11+superadmin@gmail.com'],
             ['name' => 'Super Admin', 'password' => Hash::make('SuperAdmin@123'), 'role' => 'super_admin', 'email_verified_at' => now()]
         );
 
         // --- Admin account (standard admin rights) ---
         User::firstOrCreate(
-            ['email' => 'admin@luxe.com'],
+            ['email' => 'fakharzaidi11+admin@gmail.com'],
             ['name' => 'Admin', 'password' => Hash::make('Admin@123'), 'role' => 'admin', 'email_verified_at' => now()]
         );
 
