@@ -55,6 +55,11 @@ class Product extends Model
         return $this->hasMany(Review::class)->latest();
     }
 
+    public function approvedReviews()
+    {
+        return $this->hasMany(Review::class)->where('is_approved', true)->latest();
+    }
+
     public function isWishlistedBy(?int $userId): bool
     {
         if (!$userId) {
@@ -66,11 +71,11 @@ class Product extends Model
 
     public function averageRating(): float
     {
-        return round($this->reviews->avg('rating') ?? 0, 1);
+        return round($this->reviews->where('is_approved', true)->avg('rating') ?? 0, 1);
     }
 
     public function reviewsCount(): int
     {
-        return $this->reviews->count();
+        return $this->reviews->where('is_approved', true)->count();
     }
 }

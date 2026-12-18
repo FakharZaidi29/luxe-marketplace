@@ -60,8 +60,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // ---------- Dashboard: redirect based on role ----------
 Route::get('/dashboard', function () {
     $user = auth()->user();
+    // Admins go straight to their working panel — no interstitial, they log
+    // in constantly and need the dashboard immediately. Buyers and sellers
+    // (including right after signing up) see a brief animated "Thank You"
+    // page instead, which then carries them on to the shop's home page.
     if ($user->isAdmin()) return redirect()->route('admin.dashboard');
-    if ($user->isSeller()) return redirect()->route('seller.products.index');
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -109,6 +112,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 
     Route::middleware('permission:manage_reviews')->group(function () {
         Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+        Route::patch('/reviews/{review}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
         Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
     });
 

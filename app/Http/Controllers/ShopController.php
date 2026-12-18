@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
@@ -13,9 +14,16 @@ class ShopController extends Controller
     const RECENTLY_VIEWED_MAX = 8;
     public function home()
     {
-        $featured = Product::where('is_active', true)->latest()->take(8)->get();
+        $featured = Product::where('is_active', true)->with('reviews')->latest()->take(8)->get();
         $categories = Category::withCount('products')->get();
-        return view('shop.home', compact('featured', 'categories'));
+
+        $reviews = Review::approved()
+            ->with(['user', 'product'])
+            ->latest()
+            ->take(6)
+            ->get();
+
+        return view('shop.home', compact('featured', 'categories', 'reviews'));
     }
 
     public function index(Request $request)
@@ -30,7 +38,7 @@ class ShopController extends Controller
             $query->where('name', 'like', '%'.$request->search.'%');
         }
 
-        $query->withCount('reviews')->withAvg('reviews', 'rating');
+        $query->withCount('approvedReviews')->withAvg('approvedReviews', 'rating')->with('reviews');
 
         switch ($request->get('sort')) {
             case 'price_asc':
@@ -40,10 +48,10 @@ class ShopController extends Controller
                 $query->orderBy('price', 'desc');
                 break;
             case 'rating':
-                $query->orderByDesc('reviews_avg_rating');
+                $query->orderByDesc('approved_reviews_avg_rating');
                 break;
             case 'popular':
-                $query->orderByDesc('reviews_count');
+                $query->orderByDesc('approved_reviews_count');
                 break;
             default:
                 $query->latest();
