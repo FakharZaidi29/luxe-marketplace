@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('app.name', 'Luxe Marketplace') }}</title>
 
         <script>
             if (localStorage.getItem('theme') === 'dark' ||
@@ -14,24 +14,26 @@
             }
         </script>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 
-        <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans text-gray-900 antialiased dark:text-gray-100">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100 dark:bg-gray-700">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500 dark:text-gray-400" />
-                </a>
-            </div>
+    <body class="font-sans antialiased bg-[#faf8f5] dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 transition-colors">
+        <div class="min-h-screen flex flex-col items-center justify-center px-4 py-10">
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg dark:bg-gray-800">
+            <a href="{{ route('home') }}" class="font-serif text-4xl tracking-wide font-semibold text-neutral-900 dark:text-white mb-8">
+                LUXE
+            </a>
+
+            <div class="w-full sm:max-w-md bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm px-8 py-10">
                 {{ $slot }}
             </div>
+
+            <a href="{{ route('home') }}" class="mt-6 text-xs tracking-widest uppercase text-neutral-400 dark:text-neutral-500 hover:text-gold-600 dark:hover:text-gold-400 transition-colors">
+                &larr; Back to the store
+            </a>
         </div>
     </body>
 </html>

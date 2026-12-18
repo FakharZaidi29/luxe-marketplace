@@ -36,7 +36,7 @@
         <h2 class="font-serif text-2xl font-semibold text-neutral-900 dark:text-white">Featured Pieces</h2>
         <a href="{{ route('shop.index') }}" class="text-xs tracking-widest uppercase text-neutral-500 dark:text-neutral-400 hover:text-gold-600 dark:hover:text-gold-400 border-b border-transparent hover:border-gold-500 pb-0.5">View All</a>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-8">
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-6 gap-y-14 sm:gap-x-8">
         @forelse ($featured as $product)
             @include('shop.partials.product-card', ['product' => $product])
         @empty

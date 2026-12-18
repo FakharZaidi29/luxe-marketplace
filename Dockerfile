@@ -1,3 +1,13 @@
+# --- Stage 1: build frontend assets (Tailwind/Vite) fresh on every deploy ---
+FROM node:20-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN npm install
+COPY vite.config.js tailwind.config.js postcss.config.js ./
+COPY resources ./resources
+RUN npm run build
+
+# --- Stage 2: application image ---
 FROM php:8.1-apache
 
 # System deps
@@ -15,6 +25,10 @@ WORKDIR /var/www/html
 
 # Copy app
 COPY . .
+
+# Always use the assets just built in stage 1 — never a stale committed public/build
+RUN rm -rf public/build
+COPY --from=assets /app/public/build ./public/build
 
 # Apache: serve from /public
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public

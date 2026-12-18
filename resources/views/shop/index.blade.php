@@ -53,7 +53,7 @@
                 </form>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-12">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 sm:gap-x-8 gap-y-14">
                 @forelse ($products as $product)
                     @include('shop.partials.product-card', ['product' => $product])
                 @empty
