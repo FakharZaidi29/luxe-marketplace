@@ -10,7 +10,6 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
@@ -81,34 +80,20 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        $imageCache = [];
-        $findImage = function (string $keyword) use (&$imageCache) {
-            if (isset($imageCache[$keyword])) {
-                return $imageCache[$keyword];
-            }
-            try {
-                $resp = Http::timeout(5)->get('https://api.openverse.org/v1/images/', [
-                    'q' => $keyword, 'page_size' => 1, 'mature' => false,
-                ]);
-                if ($resp->ok()) {
-                    $data = $resp->json();
-                    if (!empty($data['results'][0]['url'])) {
-                        return $imageCache[$keyword] = $data['results'][0]['url'];
-                    }
-                }
-            } catch (\Throwable $e) {
-                // fall through to placeholder
-            }
-            return $imageCache[$keyword] = null;
-        };
-
+        // NOTE: product images are generated as deterministic Picsum URLs only —
+        // no external API call (e.g. Openverse) is made during seeding. A seeder
+        // that blocks on outbound HTTP calls during container boot is dangerous:
+        // if the third-party API is slow, rate-limited, or unreachable from the
+        // host, the whole deploy can hang past the platform's startup timeout
+        // and take the app down. Picsum URLs need no network round-trip here —
+        // the image itself is only fetched later, by the visitor's browser.
         foreach ($catalog as $catName => $items) {
             $category = $categoryModels[$catName];
             foreach ($items as $item) {
                 $adj = $adjectives[array_rand($adjectives)];
                 $name = "{$adj} {$item}";
                 $slug = Str::slug($name) . '-' . Str::random(5);
-                $image = $findImage($item) ?: "https://picsum.photos/seed/{$slug}/500/400";
+                $image = "https://picsum.photos/seed/{$slug}/500/400";
 
                 Product::create([
                     'seller_id' => $seller->id,

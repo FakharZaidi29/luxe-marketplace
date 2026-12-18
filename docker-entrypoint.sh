@@ -19,7 +19,13 @@ chmod -R 775 storage bootstrap/cache database
 
 php artisan config:clear
 php artisan migrate --force || true
-php artisan db:seed --force || true
+
+# Safety net: seeding must NEVER be able to block the app from starting.
+# If it hangs for any reason (slow/unreachable external call, bad query,
+# a future regression, etc.) the platform's port-scan timeout would kill
+# the whole deploy and take the site down. `timeout` guarantees we move
+# on to starting Apache after at most 90s no matter what happens inside.
+timeout 90 php artisan db:seed --force || true
 
 php artisan config:cache
 php artisan route:cache
