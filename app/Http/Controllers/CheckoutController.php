@@ -9,10 +9,8 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
-use App\Mail\OrderPlaced;
 
 class CheckoutController extends Controller
 {
@@ -134,11 +132,11 @@ class CheckoutController extends Controller
 
         Session::forget(['cart', 'coupon_code']);
 
-        try {
-            Mail::to($order->email)->send(new OrderPlaced($order));
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        // Order confirmation email removed: sending it synchronously here was
+        // blocking checkout for up to a minute whenever outbound SMTP was
+        // slow/unreachable (e.g. the host's SMTP ports being blocked), even
+        // though it was wrapped in try/catch — the delay happened before the
+        // exception was ever thrown. Checkout should never wait on mail.
 
         return redirect()->route('checkout.success', $order->id);
     }

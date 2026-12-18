@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Mail\OrderStatusUpdated;
 use App\Models\Order;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
 class OrderController extends Controller
 {
@@ -27,11 +25,10 @@ class OrderController extends Controller
         $request->validate(['status' => 'required|in:pending,processing,shipped,delivered,cancelled']);
         $order->update(['status' => $request->status]);
 
-        try {
-            Mail::to($order->email)->send(new OrderStatusUpdated($order));
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        // Status-update email removed for the same reason as the checkout
+        // confirmation email: sending it synchronously here risked blocking
+        // this request for up to a minute whenever outbound SMTP was
+        // slow/unreachable.
 
         return back()->with('success', 'Order status updated.');
     }

@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use App\Notifications\AdminLoginOtpNotification;
-use App\Notifications\OtpVerificationNotification;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -137,15 +135,11 @@ class User extends Authenticatable implements MustVerifyEmail
             'otp_expires_at' => now()->addMinutes(10),
         ])->save();
 
-        try {
-            $this->notify(new OtpVerificationNotification($code));
-        } catch (\Throwable $e) {
-            // Don't let a mail/SMTP misconfiguration break registration or login —
-            // the code is already saved, so the user can still use "Resend Code"
-            // once mail is working, and admins can see it logged below.
-            report($e);
-            \Illuminate\Support\Facades\Log::info('OTP for '.$this->email.': '.$code);
-        }
+        // Email sending removed: the code is fixed anyway (see note above), so
+        // there's nothing useful for a real email to add, and attempting the
+        // send was blocking registration/login for up to a minute whenever
+        // outbound SMTP was slow/unreachable — even though it was wrapped in
+        // try/catch, the delay happened before the exception was thrown.
     }
 
     public function isOtpValid(string $code): bool
@@ -175,19 +169,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function sendAdminLoginOtp(): void
     {
         // TEMP: fixed OTP (see note on sendEmailVerificationNotification above).
+        // Email sending removed for the same reason as that method — the code
+        // is fixed, so attempting a real send only risked blocking admin login
+        // for up to a minute on a slow/unreachable mail server.
         $code = '123456';
 
         $this->forceFill([
             'login_otp_code' => $code,
             'login_otp_expires_at' => now()->addMinutes(10),
         ])->save();
-
-        try {
-            $this->notify(new AdminLoginOtpNotification($code));
-        } catch (\Throwable $e) {
-            report($e);
-            \Illuminate\Support\Facades\Log::info('Admin login OTP for '.$this->email.': '.$code);
-        }
     }
 
     public function isLoginOtpValid(string $code): bool
