@@ -126,7 +126,11 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function sendEmailVerificationNotification(): void
     {
-        $code = (string) random_int(100000, 999999);
+        // TEMP: fixed OTP for every account while mail delivery is unreliable.
+        // This removes the point of 2FA/verification entirely — revert to
+        // random_int(100000, 999999) once real email sending is confirmed
+        // working, especially before any real users rely on this.
+        $code = '123456';
 
         $this->forceFill([
             'otp_code' => $code,
@@ -170,7 +174,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function sendAdminLoginOtp(): void
     {
-        $code = (string) random_int(100000, 999999);
+        // TEMP: fixed OTP (see note on sendEmailVerificationNotification above).
+        $code = '123456';
 
         $this->forceFill([
             'login_otp_code' => $code,
