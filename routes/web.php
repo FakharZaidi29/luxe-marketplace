@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\MessageController as AdminMessageController;
 use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\CouponController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,6 +80,7 @@ Route::middleware(['auth', 'verified', 'role:seller'])->prefix('seller')->name('
 // ---------- Admin area ----------
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
     Route::resource('categories', AdminCategoryController::class)->except(['show'])
         ->middleware('permission:manage_categories');
     Route::resource('products', AdminProductController::class)->except(['show'])

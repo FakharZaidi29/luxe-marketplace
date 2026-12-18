@@ -23,22 +23,22 @@
         </div>
     </a>
 
-    <div class="flex items-stretch gap-1.5 mt-2.5 mt-auto">
-        <form action="{{ route('cart.add') }}" method="POST" class="add-to-cart-form flex-1">
+    <div class="flex items-stretch mt-2 mt-auto">
+        <form action="{{ route('cart.add') }}" method="POST" class="add-to-cart-form flex-1 min-w-0">
             @csrf
             <input type="hidden" name="product_id" value="{{ $product->id }}">
-            <button type="submit" class="w-full border border-neutral-900 dark:border-neutral-200 text-neutral-900 dark:text-neutral-100 text-[11px] tracking-wider uppercase py-2 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 transition-colors">
+            <button type="submit" class="w-full border border-neutral-900 dark:border-neutral-200 {{ auth()->check() ? '-mr-px' : '' }} text-neutral-900 dark:text-neutral-100 text-[10px] tracking-wider uppercase py-1.5 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 transition-colors">
                 Add to Bag
             </button>
         </form>
 
         @auth
-            <form action="{{ route('wishlist.toggle', $product) }}" method="POST">
+            <form action="{{ route('wishlist.toggle', $product) }}" method="POST" class="shrink-0">
                 @csrf
                 @php $wishlisted = $product->isWishlistedBy(auth()->id()); @endphp
                 <button type="submit"
                         title="{{ $wishlisted ? 'Remove from wishlist' : 'Add to wishlist' }}"
-                        class="h-full w-9 flex items-center justify-center border text-sm {{ $wishlisted ? 'border-gold-500 text-gold-600 dark:text-gold-400' : 'border-neutral-300 dark:border-neutral-700 text-neutral-400 dark:text-neutral-500' }} hover:border-gold-500 hover:text-gold-600 dark:hover:text-gold-400 transition-colors">
+                        class="h-full w-8 flex items-center justify-center border text-xs {{ $wishlisted ? 'border-gold-500 text-gold-600 dark:text-gold-400' : 'border-neutral-300 dark:border-neutral-700 text-neutral-400 dark:text-neutral-500' }} hover:border-gold-500 hover:text-gold-600 dark:hover:text-gold-400 transition-colors">
                     {{ $wishlisted ? '♥' : '♡' }}
                 </button>
             </form>

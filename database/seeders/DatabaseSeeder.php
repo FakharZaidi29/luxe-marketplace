@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Coupon;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -32,6 +34,12 @@ class DatabaseSeeder extends Seeder
         $seller = User::firstOrCreate(
             ['email' => 'demoseller@luxe.com'],
             ['name' => 'Demo Seller', 'password' => Hash::make('Seller@123'), 'role' => 'seller', 'shop_name' => 'Luxe Demo Store', 'email_verified_at' => now()]
+        );
+
+        // --- Demo buyer account (used for demo orders / analytics data below) ---
+        $buyer = User::firstOrCreate(
+            ['email' => 'buyer@luxe.com'],
+            ['name' => 'Demo Buyer', 'password' => Hash::make('Buyer@123'), 'role' => 'buyer', 'email_verified_at' => now()]
         );
 
         // --- Demo coupons ---
@@ -66,8 +74,10 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // Skip product seeding if already populated
+        // Skip product seeding if already populated — but still fall through
+        // to the demo-orders seeding below either way.
         if (Product::count() > 0) {
+            $this->seedDemoOrders($buyer, $seller);
             return;
         }
 
@@ -113,9 +123,71 @@ class DatabaseSeeder extends Seeder
                 ]);
 
                 if (Product::count() >= 100) {
+                    $this->seedDemoOrders($buyer, $seller);
                     return;
                 }
             }
+        }
+
+        $this->seedDemoOrders($buyer, $seller);
+    }
+
+    /**
+     * A handful of demo orders spread across the last two weeks, with real
+     * order_items tied to actual seeded products — gives the Admin Analytics
+     * page (revenue trend, top products, category/seller breakdowns) real
+     * numbers to chart out of the box instead of empty graphs.
+     */
+    private function seedDemoOrders(User $buyer, User $seller): void
+    {
+        if (Order::count() > 0) {
+            return;
+        }
+
+        $products = Product::inRandomOrder()->take(20)->get();
+        if ($products->isEmpty()) {
+            return;
+        }
+
+        $statuses = ['pending', 'processing', 'shipped', 'delivered', 'delivered', 'delivered', 'cancelled'];
+
+        for ($i = 0; $i < 18; $i++) {
+            $createdAt = now()->subDays(rand(0, 13))->subHours(rand(0, 23));
+            $lineItems = $products->random(rand(1, 3));
+            $subtotal = 0;
+
+            $order = Order::create([
+                'user_id' => $buyer->id,
+                'order_number' => 'LUX-DEMO-'.Str::upper(Str::random(8)),
+                'name' => $buyer->name,
+                'email' => $buyer->email,
+                'phone' => '0300-0000000',
+                'address' => '123 Demo Street',
+                'city' => 'Lahore',
+                'payment_method' => 'Cash on Delivery',
+                'status' => $statuses[array_rand($statuses)],
+                'total' => 0,
+                'subtotal' => 0,
+                'discount_amount' => 0,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+
+            foreach ($lineItems as $product) {
+                $qty = rand(1, 3);
+                $subtotal += $product->price * $qty;
+
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $product->id,
+                    'seller_id' => $product->seller_id ?? $seller->id,
+                    'product_name' => $product->name,
+                    'price' => $product->price,
+                    'quantity' => $qty,
+                ]);
+            }
+
+            $order->update(['subtotal' => $subtotal, 'total' => $subtotal]);
         }
     }
 }

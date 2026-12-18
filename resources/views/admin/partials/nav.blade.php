@@ -2,6 +2,7 @@
     $user = auth()->user();
     $links = [
         ['route' => 'admin.dashboard', 'label' => 'Dashboard'],
+        ['route' => 'admin.analytics', 'label' => 'Analytics'],
         ['route' => 'admin.categories.index', 'label' => 'Categories', 'permission' => 'manage_categories'],
         ['route' => 'admin.products.index', 'label' => 'Products', 'permission' => 'manage_products'],
         ['route' => 'admin.orders.index', 'label' => 'Orders', 'permission' => 'manage_orders'],
